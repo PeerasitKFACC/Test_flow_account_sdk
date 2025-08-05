@@ -7,6 +7,8 @@ import { TaxInvoiceService } from "./service/tax-invoices-service.ts";
 import { AuthenticateService } from "./service/authenticate-service.js";
 import {SimpleDocumentWithPaymentReceiving} from "@flowaccount/openapi-sdk/model/simpleDocumentWithPaymentReceiving.js";
 
+import simpleDocPayload from './payload/simple-document.json'
+
 dotenv.config();
 const app = express();
 const port = process.env.PORT || 3001;
@@ -15,7 +17,7 @@ const client = process.env.CLIENT_ID;
 const secret = process.env.CLIENT_SECRET;
 
 app.use(express.json());
-
+// Auth
 app.post("/", (req, res) => {
   // console.log( "request :", req.body)
 
@@ -36,6 +38,7 @@ app.post("/", (req, res) => {
     });
 });
 
+// Cash invoice
 app.get("/cashInvoices", async (req, res) => {
   const authenticateService = new AuthenticateService();
 
@@ -63,59 +66,10 @@ app.post("/cashInvoices", async (req, res) => {
 
   console.log(authorization);
 
-  const document = new SimpleDocument();
-  const items = [];
-  const simpleItem = new SimpleProductItem();
-  simpleItem.sku = "customer-product-sku";
-  simpleItem.name = "customer-product-name";
-  simpleItem.type = 5;
-  // ประเภทสินค้า
-  // 1 = บริการ (service)
-  // 3 = สินค้าไม่นับสต๊อก (non inventory)
-  // 5 = สินค้านับสต๊อก (inventory)
-  simpleItem.total = 1000;
-  simpleItem.pricePerUnit = 200;
-  simpleItem.quantity = 5;
-  simpleItem.unitName = "unit";
-  simpleItem.buyChartOfAccountCode = "";
-  simpleItem.sellChartOfAccountCode = "41110";
-  simpleItem.description = "product-description";
-  items.push(simpleItem);
-
-  document.recordId = 0;
-  document.contactCode = "exam-contact-code";
-  document.contactName = "name-customer";
-  document.contactAddress = "customer-contact-address";
-  document.contactTaxId = "1234567890123";
-  document.contactBranch = "main-branch";
-  document.contactPerson = "contact-person";
-  document.contactEmail = "exam-contact-email";
-  document.contactNumber = "099-999-9999";
-  document.contactZipCode = "11000";
-  document.contactGroup = 1;
-  document.publishedOn = "2025-07-22";
-  document.creditType = 3;
-  document.creditDays = 0;
-  document.dueDate = "2025-07-22";
-  document.salesName = "Sale man 001";
-  document.projectName = "project SDK";
-  document.reference = "INV2025";
-  document.isVatInclusive = false;
-  document.isVat = false;
-  document.useReceiptDeduction = false;
-  document.subTotal = 1000;
-  document.discountPercentage = 5;
-  document.discountAmount = 50;
-  document.totalAfterDiscount = 50;
-  document.items = items;
-  document.documentShowWithholdingTax = false;
-  document.documentStructureType = "Simple document";
-  document.grandTotal = 950;
-
   const cashInvoiceService = new CashInvoicesService();
   const responseCreate = await cashInvoiceService.createCashInvoice(
     authorization,
-    document
+      simpleDocPayload
   );
   res.send(responseCreate);
 });
@@ -190,6 +144,9 @@ app.post("/cashInvoices/with-payment", async (req, res) => {
     );
     res.send(responseCreate);
 });
+
+
+// Tax invoice
 app.post("/taxInvoices", async (req, res) => {
   const authenticationApi = new flowAccountOpenApi.AuthenticationApi();
   const contentType = "'application/x-www-form-urlencoded'"; // {String}
