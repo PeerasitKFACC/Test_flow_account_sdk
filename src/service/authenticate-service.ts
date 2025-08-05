@@ -19,8 +19,8 @@ export class AuthenticateService {
             contentType: 'application/x-www-form-urlencoded',
             grantType: 'client_credentials',
             scope: 'flowaccount-api',
-            clientId: 'your-client-id',
-            clientSecret: 'your-client-secret',
+            clientId: process.env.CLIENT_ID,
+            clientSecret: process.env.CLIENT_SECRET,
         }
         this.authenticateApi = new AuthenticationApi()
     }
